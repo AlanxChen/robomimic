@@ -10,7 +10,7 @@ Args:
 
     shaped (bool): if flag is set, use dense rewards
 
-    camera_names (str or [str]): camera name(s) to use for image observations. 
+    camera_names (str or [str]): camera name(s) to use for image observations.
         Leave out to not use image observations.
 
     camera_height (int): height of image observation.
@@ -25,10 +25,10 @@ Args:
     copy_dones (bool): if provided, copy dones from source file instead of inferring them
 
 Example usage:
-    
+
     # extract low-dimensional observations
     python dataset_states_to_obs.py --dataset /path/to/demo.hdf5 --output_name low_dim.hdf5 --done_mode 2
-    
+
     # extract 84x84 image observations
     python dataset_states_to_obs.py --dataset /path/to/demo.hdf5 --output_name image.hdf5 \
         --done_mode 2 --camera_names agentview robot0_eye_in_hand --camera_height 84 --camera_width 84
@@ -37,7 +37,7 @@ Example usage:
     python dataset_states_to_obs.py --dataset /path/to/demo.hdf5 --output_name depth.hdf5 \
         --done_mode 2 --camera_names agentview robot0_eye_in_hand --camera_height 84 --camera_width 84 --depth
 
-    # (space saving option) extract 84x84 image observations with compression and without 
+    # (space saving option) extract 84x84 image observations with compression and without
     # extracting next obs (not needed for pure imitation learning algos)
     python dataset_states_to_obs.py --dataset /path/to/demo.hdf5 --output_name image.hdf5 \
         --done_mode 2 --camera_names agentview robot0_eye_in_hand --camera_height 84 --camera_width 84 \
@@ -59,16 +59,16 @@ import robomimic.utils.tensor_utils as TensorUtils
 import robomimic.utils.file_utils as FileUtils
 import robomimic.utils.env_utils as EnvUtils
 from robomimic.envs.env_base import EnvBase
-
+import mimicgen
 
 def extract_trajectory(
-    env, 
-    initial_state, 
-    states, 
+    env,
+    initial_state,
+    states,
     actions,
     done_mode,
-    camera_names=None, 
-    camera_height=84, 
+    camera_names=None,
+    camera_height=84,
     camera_width=84,
 ):
     """
@@ -80,8 +80,8 @@ def extract_trajectory(
         initial_state (dict): initial simulation state to load
         states (np.array): array of simulation states to load to extract information
         actions (np.array): array of actions
-        done_mode (int): how to write done signal. If 0, done is 1 whenever s' is a 
-            success state. If 1, done is 1 at the end of each trajectory. 
+        done_mode (int): how to write done signal. If 0, done is 1 whenever s' is a
+            success state. If 1, done is 1 at the end of each trajectory.
             If 2, do both.
     """
     assert isinstance(env, EnvBase)
@@ -97,18 +97,18 @@ def extract_trajectory(
     if is_robosuite_env:
         camera_info = get_camera_info(
             env=env,
-            camera_names=camera_names, 
-            camera_height=camera_height, 
+            camera_names=camera_names,
+            camera_height=camera_height,
             camera_width=camera_width,
         )
 
     traj = dict(
-        obs=[], 
-        next_obs=[], 
-        rewards=[], 
-        dones=[], 
-        actions=np.array(actions), 
-        states=np.array(states), 
+        obs=[],
+        next_obs=[],
+        rewards=[],
+        dones=[],
+        actions=np.array(actions),
+        states=np.array(states),
         initial_state_dict=initial_state,
     )
     traj_len = states.shape[0]
@@ -166,8 +166,8 @@ def extract_trajectory(
 
 def get_camera_info(
     env,
-    camera_names=None, 
-    camera_height=84, 
+    camera_names=None,
+    camera_height=84,
     camera_width=84,
 ):
     """
@@ -214,9 +214,9 @@ def dataset_states_to_obs(args):
     env_meta = FileUtils.get_env_metadata_from_dataset(dataset_path=args.dataset)
     env = EnvUtils.create_env_for_data_processing(
         env_meta=env_meta,
-        camera_names=args.camera_names, 
-        camera_height=args.camera_height, 
-        camera_width=args.camera_width, 
+        camera_names=args.camera_names,
+        camera_height=args.camera_height,
+        camera_width=args.camera_width,
         reward_shaping=args.shaped,
         use_depth_obs=args.depth,
     )
@@ -258,13 +258,13 @@ def dataset_states_to_obs(args):
         # extract obs, rewards, dones
         actions = f["data/{}/actions".format(ep)][()]
         traj, camera_info = extract_trajectory(
-            env=env, 
-            initial_state=initial_state, 
-            states=states, 
+            env=env,
+            initial_state=initial_state,
+            states=states,
             actions=actions,
             done_mode=args.done_mode,
-            camera_names=args.camera_names, 
-            camera_height=args.camera_height, 
+            camera_names=args.camera_names,
+            camera_height=args.camera_height,
             camera_width=args.camera_width,
         )
 
@@ -346,7 +346,7 @@ if __name__ == "__main__":
 
     # flag for reward shaping
     parser.add_argument(
-        "--shaped", 
+        "--shaped",
         action='store_true',
         help="(optional) use shaped rewards",
     )
@@ -376,13 +376,13 @@ if __name__ == "__main__":
 
     # flag for including depth observations per camera
     parser.add_argument(
-        "--depth", 
+        "--depth",
         action='store_true',
         help="(optional) use depth observations for each camera",
     )
 
-    # specifies how the "done" signal is written. If "0", then the "done" signal is 1 wherever 
-    # the transition (s, a, s') has s' in a task completion state. If "1", the "done" signal 
+    # specifies how the "done" signal is written. If "0", then the "done" signal is 1 wherever
+    # the transition (s, a, s') has s' in a task completion state. If "1", the "done" signal
     # is one at the end of every trajectory. If "2", the "done" signal is 1 at task completion
     # states for successful trajectories and 1 at the end of all trajectories.
     parser.add_argument(
@@ -395,28 +395,28 @@ if __name__ == "__main__":
 
     # flag for copying rewards from source file instead of re-writing them
     parser.add_argument(
-        "--copy_rewards", 
+        "--copy_rewards",
         action='store_true',
         help="(optional) copy rewards from source file instead of inferring them",
     )
 
     # flag for copying dones from source file instead of re-writing them
     parser.add_argument(
-        "--copy_dones", 
+        "--copy_dones",
         action='store_true',
         help="(optional) copy dones from source file instead of inferring them",
     )
 
     # flag to exclude next obs in dataset
     parser.add_argument(
-        "--exclude-next-obs", 
+        "--exclude-next-obs",
         action='store_true',
         help="(optional) exclude next obs in dataset",
     )
 
     # flag to compress observations with gzip option in hdf5
     parser.add_argument(
-        "--compress", 
+        "--compress",
         action='store_true',
         help="(optional) compress observations with gzip option in hdf5",
     )
